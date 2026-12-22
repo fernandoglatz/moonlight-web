@@ -1803,7 +1803,7 @@ uint8_t padNumber(int controllerNumber)
 } // namespace
 
 void NativeMediaEngine::sendControllerArrival(uint8_t controllerNumber, uint16_t activeGamepadMask,
-                                              uint8_t type, bool hasRumble)
+                                              uint8_t type, bool hasRumble, bool /*hasMotion*/)
 {
     // A GameStream host's guest: its pads go up the feed under the page's
     // number; the feed numbers them on the host.

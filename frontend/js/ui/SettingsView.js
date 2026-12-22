@@ -109,6 +109,7 @@ import {
     saveForwarded,
 } from '../hid/HidPassthrough.js';
 import { isGameDevice } from '../hid/hidWire.js';
+import { isMotionModel, linkMotion, loadMotionModels, saveMotionModels } from '../hid/PadMotion.js';
 import { openHidHelp } from './HidHelpDialog.js';
 import { confirmAction } from './ConfirmDialog.js';
 import { hostUpdate, canSelfUpdate } from './HostUpdate.js';
@@ -1654,6 +1655,13 @@ export class SettingsView {
             const usb = navigator.hid && key.startsWith('usb:') ? key.slice(4) : null;
             return usb && (HID_KINDS.includes(kind) || allowed.has(usb)) ? usb : null;
         };
+        // Motion controls: the pads whose sensors this browser may read.
+        const motionAllowed = this._motionAllowed || new Set();
+        const motionWanted = navigator.hid ? loadMotionModels() : new Set();
+        const motionModel = (key) => {
+            const usb = navigator.hid && key.startsWith('usb:') ? key.slice(4) : null;
+            return isMotionModel(usb) ? usb : null;
+        };
         const rows = pads.map((gp) => {
             const key = padKey(gp);
             const res = resolvePad(gp);
@@ -1675,7 +1683,11 @@ export class SettingsView {
             '#' +
             Array.from(allowed.keys()).join('|') +
             '#' +
-            Array.from(wanted).join('|');
+            Array.from(wanted).join('|') +
+            '#' +
+            Array.from(motionAllowed).join('|') +
+            '#' +
+            Array.from(motionWanted).join('|');
         if (sig === this._padSig) return;
         this._padSig = sig;
 
@@ -1686,6 +1698,11 @@ export class SettingsView {
                         <input type="checkbox" class="settings-hid-toggle" data-model="${escapeHtml(model)}" ${allowed.has(model) && wanted.has(model) ? 'checked' : ''}>
                         <span>${escapeHtml(t('settings.hidAsItself'))}</span>
                     </label>`;
+        const motionSwitch = (model) => `
+                    <label class="settings-pad-hid" title="${escapeHtml(t('settings.padMotionDesc'))}">
+                        <input type="checkbox" class="settings-motion-toggle" data-model="${escapeHtml(model)}" ${motionAllowed.has(model) && motionWanted.has(model) ? 'checked' : ''}>
+                        <span>${escapeHtml(t('settings.padMotion'))}</span>
+                    </label>`;
         let html = rows.length
             ? rows
                   .map(
@@ -1695,6 +1712,7 @@ export class SettingsView {
                     <span class="settings-pad-name">${escapeHtml(padName(gp))}</span>
                     ${res.kind === 'remote' ? '' : sourceBadge(res.source)}
                     ${model ? hidSwitch(model) : ''}
+                    ${motionModel(key) ? motionSwitch(motionModel(key)) : ''}
                     ${btn('settings-pad-test', key, t(res.kind === 'remote' ? 'settings.controllersRemote' : 'settings.controllersTest'))}
                     ${getMapping(key) ? btn('settings-pad-reset', key, t('settings.controllersReset')) : ''}
                 </div>`,
@@ -1739,6 +1757,11 @@ export class SettingsView {
                 removeMapping(/** @type {HTMLElement} */ (b).dataset.key),
             ),
         );
+        list.querySelectorAll('.settings-motion-toggle').forEach((box) =>
+            box.addEventListener('change', () =>
+                this._toggleMotion(/** @type {HTMLInputElement} */ (box)),
+            ),
+        );
         list.querySelectorAll('.settings-hid-toggle').forEach((box) =>
             box.addEventListener('change', () =>
                 this._toggleHid(/** @type {HTMLInputElement} */ (box)),
@@ -1759,13 +1782,17 @@ export class SettingsView {
         } catch {
             devices = [];
         }
+        // A pad opened for its motion is no candidate for « as itself ».
+        const motion = new Set(devices.map(deviceKey).filter(isMotionModel));
+        devices = devices.filter((d) => !motion.has(deviceKey(d)));
         const next = new Map();
         for (const d of devices)
             if (!next.has(deviceKey(d))) next.set(deviceKey(d), d.productName || deviceKey(d));
-        const sig = Array.from(next.keys()).sort().join('|');
+        const sig = [next.keys(), motion].map((s) => Array.from(s).sort().join('|')).join('#');
         if (sig === this._hidSig) return;
         this._hidSig = sig;
         this._hidAllowed = next;
+        this._motionAllowed = motion;
         this._renderPads();
     }
 
@@ -1778,6 +1805,23 @@ export class SettingsView {
         } catch {
             this._hidHelp = null; // unknown: the switch works, the stream decides
         }
+    }
+
+    /** « Motion » clicked: the chooser the first time, a plain switch after. */
+    async _toggleMotion(box) {
+        const model = box.dataset.model;
+        if (box.checked && !this._motionAllowed?.has(model)) {
+            // Still inside the click: the browser opens its chooser only then.
+            if (!(await linkMotion(navigator.hid, model))) box.checked = false;
+            await this._refreshHid();
+            this._renderPads();
+            return;
+        }
+        const models = loadMotionModels();
+        if (box.checked) models.add(model);
+        else models.delete(model);
+        saveMotionModels(models);
+        this._renderPads();
     }
 
     /** « As itself » clicked: the chooser the first time, a plain switch after. */

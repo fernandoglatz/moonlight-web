@@ -158,7 +158,7 @@ public:
     // Announce a newly connected controller (preferred over an empty state event):
     // lets the host pick the best emulated controller type and capabilities.
     void sendControllerArrival(uint8_t controllerNumber, uint16_t activeGamepadMask, uint8_t type,
-                               bool hasRumble) override;
+                               bool hasRumble, bool hasMotion) override;
     // Send a full controller state snapshot (buttons + triggers + sticks).
     // Used for updates and, with an empty payload + cleared mask bit, for removal.
     void sendControllerState(short controllerNumber, short activeGamepadMask, int buttonFlags,
@@ -169,6 +169,7 @@ public:
     // mask bit cleared — GameStream has no separate removal message — so this
     // is the same call under the name the relays now use.
     void sendControllerRemoval(uint8_t controllerNumber, uint16_t activeGamepadMask) override;
+    void sendControllerMotion(const padmotion::Reading& motion) override;
     /// Shift this session's controller numbering (see applyControllerOffset).
     /// Zero — the owner's own sessions — keeps the browser's numbering. Set
     /// once before the connection starts.
@@ -428,6 +429,7 @@ private:
     static void clConnectionTerminated(int errorCode);
     static void clLogMessage(const char* format, ...);
     static void clRumble(unsigned short controller, unsigned short low, unsigned short high);
+    static void clSetMotionEventState(uint16_t controller, uint8_t sensor, uint16_t hz);
     static void clConnectionStatusUpdate(int status);
     static void clSetHdrMode(bool enabled);
 };

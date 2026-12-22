@@ -137,6 +137,7 @@ add_executable(run_tests
     test_relaunch_script.cpp
     test_client_unique_id.cpp
     test_controller_offset.cpp
+    test_pad_motion.cpp
     test_multiseat.cpp
     test_session_metrics.cpp
     test_stream_path.cpp

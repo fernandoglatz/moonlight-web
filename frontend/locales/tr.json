@@ -704,6 +704,8 @@
         "touchPadKeyArrowLeft": "← Sol ok",
         "touchPadKeyArrowRight": "→ Sağ ok",
         "controllersDesc": "Her denetleyiciyi kontrol edin ve düğmelerini kendi istediğiniz gibi eşleyin. Düzenler yalnızca bu tarayıcıda saklanır.",
+        "padMotion": "Hareket",
+        "padMotionDesc": "Bu denetleyicinin jiroskopunu oyuna gönderin. Oyun kumandası türü otomatik veya DS4 olan Sunshine gerekir: oyun bir PlayStation denetleyicisi görür. İlk seferinde tarayıcı hangi cihaz olduğunu sorar.",
         "hidAsItself": "Kendisi olarak",
         "hidAsItselfDesc": "Xbox denetleyicisi yerine gerçek cihazı, her ekseni ve düğmesiyle oyuna gönderin. MoonlightWeb'in kendi ana bilgisayarını gerektirir.",
         "hidDesc": "\"Kendisi olarak\", bir direksiyonu, joystick'i veya RC radyoyu Xbox denetleyicisi yerine gerçek cihaz olarak, her ekseni ve düğmesiyle oyuna gönderir. MoonlightWeb'in kendi ana bilgisayarını gerektirir. İlk seferde tarayıcı hangi cihaz olduğunu sorar; anahtar bu tarayıcıda saklanır.",

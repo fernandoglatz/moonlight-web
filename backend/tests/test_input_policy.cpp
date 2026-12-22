@@ -35,7 +35,8 @@ void run_input_policy_tests()
     const QStringList tvMayNot = {
         "secureattention",    "unblockinput", "clipboardpaste", "hidattach",
         "hiddetach",          "hidreply",     "uprobe",         "",
-        "a-type-added-later", "KEYDOWN",      "gamepadx",       "hid"};
+        "a-type-added-later", "KEYDOWN",      "gamepadx",       "hid",
+        "gamepadmotion"};
 
     SECTION("InputPolicy — a TV on plain HTTP: the messages it may send, one by one");
 
@@ -83,6 +84,7 @@ void run_input_policy_tests()
     CHECK(allowed("secureattention", owner));
     CHECK(allowed("clipboardpaste", owner));
     CHECK(allowed("hidattach", owner));
+    CHECK(allowed("gamepadmotion", owner));
     CHECK(allowed("unblockinput", owner));
 
     Policy guest;
@@ -91,6 +93,7 @@ void run_input_policy_tests()
     guest.hid = false;
     CHECK(!guest.unrestricted());
     CHECK(allowed("gamepad", guest));
+    CHECK(allowed("gamepadmotion", guest));
     CHECK(!allowed("keydown", guest));
     CHECK(!allowed("hidattach", guest));
     CHECK(allowed("ping", guest));
@@ -103,6 +106,7 @@ void run_input_policy_tests()
     viewOnly.gamepad = false;
     viewOnly.keyboardMouse = false;
     viewOnly.hid = false;
+    CHECK(!allowed("gamepadmotion", viewOnly));
     CHECK(allowed("codec_fallback", owner));
     CHECK(allowed("codec_fallback", tv));
     CHECK(allowed("codec_fallback", viewOnly));

@@ -69,6 +69,14 @@ StreamRelay::StreamRelay(IMediaEngine* engine, quint16 wsPort, const QSslConfigu
             QString::fromUtf8(QJsonDocument(m).toJson(QJsonDocument::Compact)));
     });
 
+    // The motion sensors the host wants of a pad. Same road as rumble.
+    connect(m_Shim, &IMediaEngine::motionWanted, this, [this](int controller, int sensor, int hz) {
+        if (!m_WsClient || m_WsClient->state() != QAbstractSocket::ConnectedState) return;
+        m_WsClient->sendTextMessage(
+            QString::fromUtf8(QJsonDocument(padmotion::request(controller, sensor, hz))
+                                  .toJson(QJsonDocument::Compact)));
+    });
+
     // The player number the native host's OS gave a pad — see DataChannelRelay.
     connect(m_Shim, &IMediaEngine::padPlayer, this, [this](int controller, int number) {
         if (!m_WsClient || m_WsClient->state() != QAbstractSocket::ConnectedState) return;
@@ -838,7 +846,10 @@ void StreamRelay::onWsTextMessage(const QString& message)
         m_Shim->sendControllerArrival(static_cast<uint8_t>(msg["index"].toInt(0)),
                                       static_cast<uint16_t>(msg["mask"].toInt(0)),
                                       static_cast<uint8_t>(msg["ctype"].toInt(0)),
-                                      msg["rumble"].toBool(false));
+                                      msg["rumble"].toBool(false), msg["motion"].toBool(false));
+    } else if (type == "gamepadmotion") {
+        padmotion::Reading motion;
+        if (padmotion::read(msg, &motion)) m_Shim->sendControllerMotion(motion);
     } else if (type == "gamepaddisconnect") {
         // The pad is gone — see DataChannelRelay for why this is its own call
         // and not an empty state. Same rule on every transport: this one was

@@ -704,6 +704,8 @@
         "touchPadKeyArrowLeft": "← 左箭头",
         "touchPadKeyArrowRight": "→ 右箭头",
         "controllersDesc": "检查每个手柄并按你的习惯映射按键。布局仅保存在此浏览器中。",
+        "padMotion": "体感",
+        "padMotionDesc": "将此手柄的陀螺仪发送给游戏。需要 Sunshine 的手柄类型设为自动或 DS4：游戏会将其识别为 PlayStation 手柄。首次使用时浏览器会询问选择哪个设备。",
         "hidAsItself": "原样发送",
         "hidAsItselfDesc": "将真实设备发送给游戏，保留所有轴和按键，而不是模拟成 Xbox 手柄。需要 MoonlightWeb 自己的主机。",
         "hidDesc": "“原样发送”会把方向盘、摇杆或航模遥控器作为真实设备发送给游戏，保留所有轴和按键，而不是模拟成 Xbox 手柄。需要 MoonlightWeb 自己的主机。首次使用时浏览器会询问是哪个设备；该开关保存在本浏览器中。",

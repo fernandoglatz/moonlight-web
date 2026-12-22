@@ -49,6 +49,7 @@ import { WHEEL_GESTURE_GAP_MS, WheelInverter, wheelSourceSupport } from '../stre
 import { PINCH_GAP_MS, PinchToWheel, chromePinchLog } from '../stream/PinchZoom.js';
 import { PadNumberNotice } from '../stream/HostPadNumber.js';
 import { HidPassthrough } from '../hid/HidPassthrough.js';
+import { PadMotion, loadMotionModels } from '../hid/PadMotion.js';
 import { GamepadRemapDialog } from './GamepadRemapDialog.js';
 import { padKey, padName } from '../stream/gamepadMapping.js';
 import { armAudioPlayRetry } from '../util/audioAutoplay.js';
@@ -6252,6 +6253,7 @@ export class StreamView {
             const hidPassthrough = this._ensureHidPassthrough();
             if (this._gamepadManager && hidPassthrough)
                 this._gamepadManager.setExcluded(hidPassthrough.excludedKeys());
+            this._startPadMotion();
             // A hold asked before the pads were up (the remote's menu opened
             // while connecting) still holds.
             if (this._gamepadManager && this._padHolds.size > 0) {
@@ -8837,6 +8839,30 @@ export class StreamView {
         }
     }
 
+    /**
+     * Motion controls (hid/PadMotion.js), for the pads switched on in Settings.
+     * Not for a guest, who has no settings page, nor on the native host, whose
+     * virtual pad has no motion sensors.
+     */
+    _startPadMotion() {
+        const gm = this._gamepadManager;
+        if (this._padMotion || !gm || !navigator.hid || this._playerMode || this._nativeHost)
+            return;
+        const wanted = loadMotionModels();
+        if (!wanted.size) return;
+        // Said before the pads are opened, which takes a moment: a pad seen
+        // meanwhile would arrive without motion, then have to be plugged again.
+        gm.setMotionPads(Array.from(wanted, (model) => `usb:${model}`));
+        this._padMotion = new PadMotion({
+            send: (msg) => {
+                if (!this._quitting) this.webrtc.send(msg);
+            },
+            indexOf: (key) => gm.motionIndex(key),
+            onModels: (keys) => gm.setMotionPads(keys),
+        });
+        this._padMotion.start();
+    }
+
     /** The pad-number notice, made the first time the host speaks of it. */
     _padNumberNotice() {
         if (!this._padNumber) {
@@ -8877,6 +8903,10 @@ export class StreamView {
         }
         if (msg.type === 'rumble') {
             if (this._gamepadManager) this._gamepadManager.rumble(msg.index, msg.low, msg.high);
+            return;
+        }
+        if (msg.type === 'padmotion') {
+            this._padMotion?.handleMessage(msg);
             return;
         }
         if (msg.type === 'padnumber') {
@@ -11616,6 +11646,9 @@ export class StreamView {
     }
 
     unbindEvents() {
+        // Before the pads go: it zeroes their gyro.
+        if (this._padMotion) this._padMotion.stop();
+        this._padMotion = null;
         if (this._gamepadManager) this._gamepadManager.stop();
         if (this._hidPassthrough) {
             this._hidPassthrough.stop();

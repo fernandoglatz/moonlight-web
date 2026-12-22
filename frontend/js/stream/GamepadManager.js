@@ -45,7 +45,7 @@
  * read on the frame loop and sent at the touch itself (pokeVirtual).
  *
  * Protocol (browser → backend):
- *   {type:"gamepadconnect", index, mask, ctype, rumble}
+ *   {type:"gamepadconnect", index, mask, ctype, rumble, motion?}
  *   {type:"gamepad", index, mask, buttons, lt, rt, lx, ly, rx, ry}
  *   {type:"gamepaddisconnect", index, mask}
  * Backend → browser: {type:"rumble", index, low, high}
@@ -275,6 +275,8 @@ export class GamepadManager {
         this._pads = new Map();
         // Keys (`usb:vid:pid`) of pads the HID passthrough sends as themselves.
         this._excluded = new Set();
+        // Keys of pads whose motion is read beside this (hid/PadMotion.js).
+        this._motion = new Set();
         // Browser index → { strong, weak, since, timer } for a vibration being held.
         this._rumble = new Map();
         this._onConnect = (e) => this._handleConnect(e.gamepad);
@@ -603,6 +605,7 @@ export class GamepadManager {
             last: null,
             sentAt: 0,
             hasRumble,
+            motion: this._motion.has(res.key),
             bindings: res.bindings,
             hostIndex,
             key: res.key,
@@ -615,6 +618,7 @@ export class GamepadManager {
             mask: this._mask(),
             ctype: this._controllerType(gp),
             rumble: hasRumble,
+            ...(entry.motion ? { motion: true } : {}),
         });
         if (isAutoMapped(res.source) && !this._announced.has(gp.index)) {
             this._announced.add(gp.index);
@@ -634,6 +638,27 @@ export class GamepadManager {
         for (const [index, entry] of Array.from(this._pads)) {
             if (this._excluded.has(entry.key)) this._release(index);
         }
+    }
+
+    /**
+     * Pads whose motion sensors are read, by key. The host chooses what it
+     * emulates when a pad arrives, so one already forwarded that gained or lost
+     * its motion is taken off, and comes back at the next poll.
+     */
+    setMotionPads(keys) {
+        this._motion = new Set(keys || []);
+        for (const [index, entry] of Array.from(this._pads)) {
+            if (this._motion.has(entry.key) !== entry.motion) this._release(index);
+        }
+    }
+
+    /** The controller number of a forwarded pad with motion, null when paused. */
+    motionIndex(key) {
+        if (this._paused || !this._running) return null;
+        for (const entry of this._pads.values()) {
+            if (entry.key === key && entry.motion) return entry.hostIndex;
+        }
+        return null;
     }
 
     /** Take a forwarded pad off the host. */

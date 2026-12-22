@@ -562,6 +562,16 @@ DataChannelRelay::DataChannelRelay(IMediaEngine* engine, QObject* parent)
         } catch (const std::exception&) {}
     });
 
+    // The motion sensors the host wants of a pad. Same road as rumble.
+    connect(m_Shim, &IMediaEngine::motionWanted, this, [this](int controller, int sensor, int hz) {
+        if (m_Stopping.load() || !m_InputDc) return;
+        const QByteArray j = QJsonDocument(padmotion::request(controller, sensor, hz))
+                                 .toJson(QJsonDocument::Compact);
+        try {
+            m_InputDc->send(std::string(j.constData(), j.size()));
+        } catch (const std::exception&) {}
+    });
+
     // The player number the native host's OS gave a pad: the page says so when
     // a pad left plugged in there took player 1 first. Same road as rumble.
     connect(m_Shim, &IMediaEngine::padPlayer, this, [this](int controller, int number) {
@@ -2452,7 +2462,10 @@ void DataChannelRelay::onInputMessage(const std::string& message, int64_t recvUs
         m_Shim->sendControllerArrival(static_cast<uint8_t>(msg["index"].toInt(0)),
                                       static_cast<uint16_t>(msg["mask"].toInt(0)),
                                       static_cast<uint8_t>(msg["ctype"].toInt(0)),
-                                      msg["rumble"].toBool(false));
+                                      msg["rumble"].toBool(false), msg["motion"].toBool(false));
+    } else if (type == "gamepadmotion") {
+        padmotion::Reading motion;
+        if (padmotion::read(msg, &motion)) m_Shim->sendControllerMotion(motion);
     } else if (type == "gamepaddisconnect") {
         // The pad is gone. What that means depends on the engine — a cleared
         // mask bit for a GameStream host, an actual unplug for the native one,

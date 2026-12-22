@@ -219,6 +219,7 @@ void MoonlightShim::startConnection(const InitParams& params)
         clCallbacks.connectionTerminated = clConnectionTerminated;
         clCallbacks.logMessage = clLogMessage;
         clCallbacks.rumble = clRumble;
+        clCallbacks.setMotionEventState = clSetMotionEventState;
         clCallbacks.connectionStatusUpdate = clConnectionStatusUpdate;
         clCallbacks.setHdrMode = clSetHdrMode;
 
@@ -739,6 +740,19 @@ void MoonlightShim::clRumble(unsigned short controller, unsigned short low, unsi
     // Forward to the relay (queued: this runs on the moonlight worker thread).
     emit instance->rumble(clientNumber, low, high);
 }
+
+static_assert(padmotion::kAccel == LI_MOTION_TYPE_ACCEL && padmotion::kGyro == LI_MOTION_TYPE_GYRO);
+
+void MoonlightShim::clSetMotionEventState(uint16_t controller, uint8_t sensor, uint16_t hz)
+{
+    MoonlightShim* instance = s_Instance.load(std::memory_order_acquire);
+    if (!instance || instance->m_Stopping.load()) return;
+    // The host's number for the pad, back to the client's: see clRumble.
+    const int clientNumber =
+        ControllerOffset::clientNumber(instance->m_ControllerOffset, static_cast<int>(controller));
+    if (clientNumber < 0) return;
+    emit instance->motionWanted(clientNumber, sensor, hz);
+}
 void MoonlightShim::clConnectionStatusUpdate(int) {}
 void MoonlightShim::clSetHdrMode(bool) {}
 
@@ -1005,7 +1019,7 @@ bool MoonlightShim::applyControllerOffset(short& controllerNumber, short& active
 }
 
 void MoonlightShim::sendControllerArrival(uint8_t controllerNumber, uint16_t activeGamepadMask,
-                                          uint8_t type, bool hasRumble)
+                                          uint8_t type, bool hasRumble, bool hasMotion)
 {
     if (!m_Connected.load(std::memory_order_acquire)) return;
     short num = static_cast<short>(controllerNumber);
@@ -1019,10 +1033,12 @@ void MoonlightShim::sendControllerArrival(uint8_t controllerNumber, uint16_t act
         return;
     }
     // Browser triggers are always analog; rumble depends on the gamepad's
-    // vibrationActuator (reported by the client). Gyro/touchpad/LED are not
-    // reachable via the Gamepad API, so they are not advertised.
+    // vibrationActuator (reported by the client). Motion sensors are read
+    // through WebHID for the pads the viewer chose, and said by the client;
+    // touchpad/LED are not reachable, so they are not advertised.
     uint16_t caps = LI_CCAP_ANALOG_TRIGGERS;
     if (hasRumble) caps |= LI_CCAP_RUMBLE;
+    if (hasMotion) caps |= LI_CCAP_ACCEL | LI_CCAP_GYRO;
     LiSendControllerArrivalEvent(static_cast<uint8_t>(num), static_cast<uint16_t>(mask), type,
                                  kStandardGamepadButtons, caps);
 }
@@ -1053,6 +1069,22 @@ void MoonlightShim::sendControllerRemoval(uint8_t controllerNumber, uint16_t act
     // for the intent, this end did not change what goes on the wire.
     sendControllerState(static_cast<short>(controllerNumber), static_cast<short>(activeGamepadMask),
                         0, 0, 0, 0, 0, 0, 0);
+}
+
+void MoonlightShim::sendControllerMotion(const padmotion::Reading& motion)
+{
+    if (!m_Connected.load(std::memory_order_acquire)) return;
+    short num = static_cast<short>(motion.pad);
+    short mask = 0;
+    // A pad with no place was refused at its arrival, and said so there.
+    if (!applyControllerOffset(num, mask)) return;
+    const auto send = [num](int sensor, const padmotion::Vector& v) {
+        if (v.present)
+            LiSendControllerMotionEvent(static_cast<uint8_t>(num), static_cast<uint8_t>(sensor),
+                                        v.x, v.y, v.z);
+    };
+    send(padmotion::kAccel, motion.accel);
+    send(padmotion::kGyro, motion.gyro);
 }
 
 // --- Input watchdog --------------------------------------------------------

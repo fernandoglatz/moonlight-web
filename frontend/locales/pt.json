@@ -704,6 +704,8 @@
         "touchPadKeyArrowLeft": "← Seta para a esquerda",
         "touchPadKeyArrowRight": "→ Seta para a direita",
         "controllersDesc": "Teste cada controle e mapeie os botões do seu jeito. Os layouts ficam guardados somente neste navegador.",
+        "padMotion": "Movimento",
+        "padMotionDesc": "Envie o giroscópio deste controle para o jogo. Requer o Sunshine com o tipo de controle em automático ou DS4: o jogo passa a ver um controle de PlayStation. Na primeira vez, o navegador pergunta qual dispositivo.",
         "hidAsItself": "Como ele mesmo",
         "hidAsItselfDesc": "Envie o dispositivo real para o jogo, com todos os eixos e botões, em vez de um controle Xbox. Requer o host do próprio MoonlightWeb.",
         "hidDesc": "\"Como ele mesmo\" envia um volante, joystick ou rádio RC para o jogo como o dispositivo real, com todos os eixos e botões, em vez de um controle Xbox. Requer o host do próprio MoonlightWeb. Na primeira vez, o navegador pergunta qual dispositivo; a opção fica guardada neste navegador.",

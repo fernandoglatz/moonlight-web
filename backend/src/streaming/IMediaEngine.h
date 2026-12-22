@@ -17,6 +17,8 @@
 
 #pragma once
 
+#include "PadMotionMessage.h"
+
 #include <QByteArray>
 #include <QJsonObject>
 #include <QObject>
@@ -281,7 +283,7 @@ public:
     virtual void noteTouchCaps(bool touch) const { Q_UNUSED(touch); }
 
     virtual void sendControllerArrival(uint8_t controllerNumber, uint16_t activeGamepadMask,
-                                       uint8_t type, bool hasRumble) = 0;
+                                       uint8_t type, bool hasRumble, bool hasMotion) = 0;
     virtual void sendControllerState(short controllerNumber, short activeGamepadMask,
                                      int buttonFlags, unsigned char leftTrigger,
                                      unsigned char rightTrigger, short leftStickX, short leftStickY,
@@ -297,6 +299,10 @@ public:
     /// in — a controller nobody is holding, left in the Windows game controller
     /// list for the rest of the session and visible to the next game launched.
     virtual void sendControllerRemoval(uint8_t controllerNumber, uint16_t activeGamepadMask) = 0;
+
+    /// A pad's motion sensors (PadMotionMessage.h). GameStream hosts only: the
+    /// native host's virtual pad is an Xbox one, which has none.
+    virtual void sendControllerMotion(const padmotion::Reading& motion) { Q_UNUSED(motion); }
 
     /// Shift this session's controller numbering so concurrent sessions do not
     /// collapse onto the host's controller 0. Zero keeps the browser's own.
@@ -523,6 +529,10 @@ signals:
 
     /// The host asked to rumble a controller (forwarded to the browser).
     void rumble(int controllerNumber, int lowFreqMotor, int highFreqMotor);
+
+    /// The host wants a controller's motion sensor (padmotion::kAccel, kGyro)
+    /// at this rate, 0 to stop (forwarded to the browser).
+    void motionWanted(int controllerNumber, int sensor, int hz);
 
     /// The player number the host's OS gave a controller (0 for player 1), when
     /// known and each time it changes. Native Windows host only: a pad left

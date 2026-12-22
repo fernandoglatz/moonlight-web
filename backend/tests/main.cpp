@@ -94,6 +94,7 @@ void run_start_choice_tests();
 void run_relaunch_script_tests();
 void run_client_unique_id_tests();
 void run_controller_offset_tests();
+void run_pad_motion_tests();
 void run_multiseat_tests();
 void run_session_metrics_tests();
 void run_stream_path_tests();
@@ -318,6 +319,7 @@ int main(int argc, char** argv)
     run_relaunch_script_tests();
     run_client_unique_id_tests();
     run_controller_offset_tests();
+    run_pad_motion_tests();
     run_multiseat_tests();
     run_session_metrics_tests();
     run_stream_path_tests();

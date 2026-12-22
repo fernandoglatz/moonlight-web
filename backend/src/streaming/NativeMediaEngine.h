@@ -314,7 +314,7 @@ public:
     void noteTouchMessage(TouchFate fate) override;
     void noteTouchCaps(bool touch) const override;
     void sendControllerArrival(uint8_t controllerNumber, uint16_t activeGamepadMask, uint8_t type,
-                               bool hasRumble) override;
+                               bool hasRumble, bool hasMotion) override;
     void sendControllerState(short controllerNumber, short activeGamepadMask, int buttonFlags,
                              unsigned char leftTrigger, unsigned char rightTrigger,
                              short leftStickX, short leftStickY, short rightStickX,

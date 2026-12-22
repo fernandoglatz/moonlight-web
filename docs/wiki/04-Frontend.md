@@ -156,6 +156,15 @@ How a pad is read (`gamepadMapping.js`, first match wins): the user's own layout
 
 To tell whether a failing pad is ours or the browser's: open a gamepad tester page in the same browser. If it sees nothing, neither can we. If it sees nothing while Windows does (`joy.cpl`), restart the browser: a Chrome left open for days, its update pending, once stopped seeing every HID device (01/10/2026).
 
+### Motion controls
+
+**« Motion »** (Settings → Controllers, on the row of a pad listed below) sends the pad's gyroscope and accelerometer to a Sunshine host. The Gamepad API has no motion, so the page reads the sensors beside it through WebHID (`hid/PadMotion.js`): Chrome or Edge on a computer. Off by default, kept in the browser (`mw_pad_motion`); the first switch-on opens the browser's chooser.
+
+- **The host** must emulate a DualShock 4, the only virtual pad with motion sensors: Sunshine's gamepad type on automatic with `motion_as_ds4`, or `ds4`. The game then shows PlayStation buttons.
+- **The pads:** the original Switch Pro Controller (`057e:2009`), over USB on Windows, since over Bluetooth the browser gives no pad to forward (above); the 8BitDo Ultimate 2 Bluetooth (`2dc8:6011`) and Ultimate 2 Wireless (`2dc8:6012`) in D mode, firmware 1.03 or later. Decoded after SDL's drivers; none tried on the real pad yet.
+- Motion goes only while the host asks for it (`padmotion`), averaged to the rate it asks (`gamepadmotion`). The gyro is zeroed when the pads are paused, the page is hidden or the stream ends.
+- Units and axes are SDL's, as the native Moonlight clients send. Not on MoonlightWeb's own host, whose virtual pad is an Xbox one, and not for guests.
+
 ### RC radios, flight sticks and wheels
 
 They reach the game as every pad does, as an **Xbox 360 controller**: two sticks of 16 bits, two triggers of 8 bits (256 steps), 15 buttons and the d-pad. What a device has beyond that is not sent, and no force feedback comes back. Sending the device itself, every axis and force feedback included, is [§4.9](#49-wheels-and-radios-as-themselves).

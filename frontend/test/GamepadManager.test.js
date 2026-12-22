@@ -72,6 +72,41 @@ describe('GamepadManager', () => {
         gm.stop();
     });
 
+    it('announces motion for the pads that have it, and plugs one again when that changes', () => {
+        const send = vi.fn();
+        const key = 'usb:057e:2009';
+        setPads([
+            fakePad({ id: 'Pro Controller (STANDARD GAMEPAD Vendor: 057e Product: 2009)' }),
+            fakePad({ index: 1, id: 'Xbox (STANDARD GAMEPAD Vendor: 045e Product: 028e)' }),
+        ]);
+        const gm = new GamepadManager(send);
+        gm.setMotionPads([key]);
+        expect(gm.motionIndex(key)).toBeNull();
+        gm.start();
+        const arrivals = () =>
+            send.mock.calls.map((c) => c[0]).filter((m) => m.type === 'gamepadconnect');
+        expect(arrivals()[0]).toMatchObject({ index: 0, ctype: 3, motion: true });
+        expect(arrivals()[1]).not.toHaveProperty('motion');
+        expect(gm.motionIndex(key)).toBe(0);
+        expect(gm.motionIndex('usb:045e:028e')).toBeNull();
+
+        gm.setPaused(true);
+        expect(gm.motionIndex(key)).toBeNull();
+        gm.setPaused(false);
+
+        send.mockClear();
+        gm.setMotionPads([key]);
+        expect(send).not.toHaveBeenCalled();
+        gm.setMotionPads([]);
+        expect(send).toHaveBeenCalledWith(
+            expect.objectContaining({ type: 'gamepaddisconnect', index: 0 }),
+        );
+        rafCb(0);
+        expect(arrivals()[0]).not.toHaveProperty('motion');
+        expect(gm.motionIndex(key)).toBeNull();
+        gm.stop();
+    });
+
     it('never forwards a pad the HID passthrough sends as itself, and takes it back when let go', () => {
         const send = vi.fn();
         const wheel = fakePad({ id: 'G923 (STANDARD GAMEPAD Vendor: 046d Product: c26e)' });

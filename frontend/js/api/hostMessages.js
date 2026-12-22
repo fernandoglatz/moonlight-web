@@ -22,6 +22,8 @@ const VIEW_MESSAGES = new Set([
     'rumble',
     // Native Windows host: the player number its OS gave a pad.
     'padnumber',
+    // GameStream host: the motion it wants of a pad (hid/PadMotion.js).
+    'padmotion',
     'clipboard',
     'clipboardcaps',
     // The pointer, when the client draws it: its shape, and its position.

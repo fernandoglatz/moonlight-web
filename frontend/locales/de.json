@@ -704,6 +704,8 @@
         "touchPadKeyArrowLeft": "← Pfeil links",
         "touchPadKeyArrowRight": "→ Pfeil rechts",
         "controllersDesc": "Prüfe jeden Controller und belege seine Tasten nach deinen Wünschen. Belegungen werden nur in diesem Browser gespeichert.",
+        "padMotion": "Bewegung",
+        "padMotionDesc": "Sendet das Gyroskop dieses Controllers an das Spiel. Braucht Sunshine mit automatischem Gamepad-Typ oder DS4: Das Spiel sieht dann einen PlayStation-Controller. Beim ersten Mal fragt der Browser nach dem Gerät.",
         "hidAsItself": "Als echtes Gerät",
         "hidAsItselfDesc": "Sendet das echte Gerät an das Spiel, jede Achse und jede Taste, statt eines Xbox-Controllers. Braucht den eigenen Host von MoonlightWeb.",
         "hidDesc": "„Als echtes Gerät“ sendet ein Lenkrad, einen Joystick oder eine RC-Fernsteuerung als das echte Gerät an das Spiel, jede Achse und jede Taste, statt eines Xbox-Controllers. Braucht den eigenen Host von MoonlightWeb. Beim ersten Mal fragt der Browser, welches Gerät; der Schalter wird in diesem Browser gespeichert.",

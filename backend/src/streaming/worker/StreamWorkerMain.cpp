@@ -668,7 +668,10 @@ public:
     void padArrival(int number, uint16_t mask, uint8_t type, bool rumble) override
     {
         std::lock_guard<std::mutex> lock(m_Mutex);
-        if (m_Shim) m_Shim->sendControllerArrival(static_cast<uint8_t>(number), mask, type, rumble);
+        // The shared feed carries no motion, so none is announced.
+        if (m_Shim)
+            m_Shim->sendControllerArrival(static_cast<uint8_t>(number), mask, type, rumble,
+                                          /*hasMotion=*/false);
     }
     void padState(int number, uint16_t mask, uint32_t buttons, uint8_t leftTrigger,
                   uint8_t rightTrigger, int16_t leftStickX, int16_t leftStickY, int16_t rightStickX,

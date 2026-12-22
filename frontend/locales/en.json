@@ -704,6 +704,8 @@
         "touchPadKeyArrowLeft": "← Left arrow",
         "touchPadKeyArrowRight": "→ Right arrow",
         "controllersDesc": "Check each controller and map its buttons your way. Layouts are kept in this browser only.",
+        "padMotion": "Motion",
+        "padMotionDesc": "Send this controller's gyroscope to the game. Needs Sunshine with its gamepad type on automatic or DS4: the game then sees a PlayStation controller. The first time, the browser asks which device.",
         "hidAsItself": "As itself",
         "hidAsItselfDesc": "Send the real device to the game, every axis and button, instead of an Xbox controller. Needs MoonlightWeb's own host.",
         "hidDesc": "\"As itself\" sends a wheel, joystick or RC radio to the game as the real device, every axis and button, instead of an Xbox controller. Needs MoonlightWeb's own host. The first time, the browser asks which device; the switch is kept in this browser.",

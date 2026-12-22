@@ -84,6 +84,16 @@ MediaTrackRelay::MediaTrackRelay(IMediaEngine* engine, QObject* parent)
         } catch (const std::exception&) {}
     });
 
+    // The motion sensors the host wants of a pad. Same road as rumble.
+    connect(m_Shim, &IMediaEngine::motionWanted, this, [this](int controller, int sensor, int hz) {
+        if (m_Stopping.load() || !m_InputDc) return;
+        const QByteArray j = QJsonDocument(padmotion::request(controller, sensor, hz))
+                                 .toJson(QJsonDocument::Compact);
+        try {
+            m_InputDc->send(std::string(j.constData(), j.size()));
+        } catch (const std::exception&) {}
+    });
+
     // The player number the native host's OS gave a pad — see DataChannelRelay.
     connect(m_Shim, &IMediaEngine::padPlayer, this, [this](int controller, int number) {
         if (m_Stopping.load() || !m_InputDc) return;
@@ -1082,7 +1092,10 @@ void MediaTrackRelay::onInputMessage(const std::string& message)
         m_Shim->sendControllerArrival(static_cast<uint8_t>(msg["index"].toInt(0)),
                                       static_cast<uint16_t>(msg["mask"].toInt(0)),
                                       static_cast<uint8_t>(msg["ctype"].toInt(0)),
-                                      msg["rumble"].toBool(false));
+                                      msg["rumble"].toBool(false), msg["motion"].toBool(false));
+    } else if (type == "gamepadmotion") {
+        padmotion::Reading motion;
+        if (padmotion::read(msg, &motion)) m_Shim->sendControllerMotion(motion);
     } else if (type == "gamepaddisconnect") {
         // The pad is gone — see DataChannelRelay for why this is its own call
         // and not an empty state.

@@ -55,6 +55,7 @@ export default defineConfig({
                 'js/stream/CrashRelaunch.js',
                 'js/stream/GuestLadder.js',
                 'js/stream/GamepadManager.js',
+                'js/hid/PadMotion.js',
                 'js/stream/TouchPadState.js',
                 'js/stream/WheelSource.js',
                 'js/stream/gamepadMapping.js',

@@ -704,6 +704,8 @@
         "touchPadKeyArrowLeft": "← Flèche gauche",
         "touchPadKeyArrowRight": "→ Flèche droite",
         "controllersDesc": "Vérifiez chaque manette et placez ses boutons comme vous voulez. Les dispositions restent dans ce navigateur.",
+        "padMotion": "Mouvements",
+        "padMotionDesc": "Envoyer le gyroscope de cette manette au jeu. Il faut Sunshine, avec le type de manette sur automatique ou DS4 : le jeu voit alors une manette PlayStation. La première fois, le navigateur demande quel appareil.",
         "hidAsItself": "Tel quel",
         "hidAsItselfDesc": "Envoyer le vrai appareil au jeu, avec tous ses axes et boutons, au lieu d'une manette Xbox. Il faut l'hôte MoonlightWeb lui-même.",
         "hidDesc": "« Tel quel » envoie un volant, un joystick ou une radio RC au jeu comme le vrai appareil, avec tous ses axes et boutons, au lieu d'une manette Xbox. Il faut l'hôte MoonlightWeb lui-même. La première fois, le navigateur demande quel appareil ; le choix reste dans ce navigateur.",
