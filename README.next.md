@@ -101,6 +101,8 @@ From the in‑app overlay: **bitrate** (1–150 Mbps or auto), **resolution** (7
 **FPS** (15–240), **codec** (auto / H.264 / HEVC / AV1 / **PyroWave (Wired LAN only)**, unsupported options greyed out),\
 **HDR**, **4:4:4 chroma**, **Mouse Gaming Mode** (pointer‑lock), perf stats and aspect ratio.
 
+**Shortcuts, from the stream's bar.** **Shortcuts** sends the PC the key combos your own system or browser would keep for itself: Alt+Tab, the Start menu or Task Manager on Windows, Spotlight or Mission Control on macOS, the overview or a terminal on Linux (these last depend on the desktop). The list is the one of the system the PC runs. The **?** button beside it shows MoonlightWeb's own controls: key combos on a computer, gestures on a touch screen.
+
 **Settings → MoonlightWeb Host → Stream audio from** (Windows 11 host, **All applications** by default): **Automatic** streams only the app you are using on the streamed screen, so other apps stay on the host's speakers and out of the stream — and apps on your other screens never reach it. You can also pick one of the apps that have sound: its sound is streamed wherever you are, and comes back when it restarts. Alt‑tab on the streamed screen switches to that app; a click on the taskbar or the desktop changes nothing; when the app closes or crashes the stream goes silent until another one takes focus, never back to the whole mix. The option names the app it follows while a stream runs (*Automatic (app in focus) — huntgame.exe*). Applies at the next stream.
 
 **Settings → Start streams in fullscreen** (off by default) opens every stream in fullscreen. On an iPhone, Safari keeps its bars and the stream fills the page; added to the Home Screen, MoonlightWeb is fullscreen anyway.

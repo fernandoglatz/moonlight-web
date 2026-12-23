@@ -1208,6 +1208,8 @@
         "scQuit": "Quitter la session",
         "scFullscreen": "Plein écran",
         "scRelease": "Quitter le mode jeu (souris + plein écran)",
+        "helpTitle": "Raccourcis de MoonlightWeb",
+        "scHeader": "Afficher la barre du haut",
         "scMouseMode": "Basculer le mode jeu souris",
         "scMute": "Couper / rétablir le son",
         "scMic": "Couper / rétablir le micro",
@@ -1581,6 +1583,14 @@
         "settings": "Paramètres Windows",
         "projection": "Projeter sur un écran",
         "screenshot": "Capture d’écran",
+        "spotlight": "Spotlight",
+        "switchApp": "Changer d’app",
+        "missionControl": "Mission Control",
+        "quitApp": "Quitter l’app",
+        "forceQuit": "Forcer à quitter",
+        "overview": "Menu / vue d’ensemble",
+        "terminal": "Terminal",
+        "lockScreen": "Verrouiller l’écran",
         "notConnected": "Non envoyé : le stream n’est pas connecté."
     },
     "appRunning": {

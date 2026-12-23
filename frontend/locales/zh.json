@@ -1208,6 +1208,8 @@
         "scQuit": "退出会话",
         "scFullscreen": "全屏",
         "scRelease": "退出游戏模式（鼠标 + 全屏）",
+        "helpTitle": "MoonlightWeb 快捷键",
+        "scHeader": "显示顶部栏",
         "scMouseMode": "切换鼠标游戏模式",
         "scMute": "静音 / 取消静音",
         "scMic": "开启 / 关闭麦克风",
@@ -1581,6 +1583,14 @@
         "settings": "Windows 设置",
         "projection": "投影到屏幕",
         "screenshot": "屏幕截图",
+        "spotlight": "聚焦搜索",
+        "switchApp": "切换应用",
+        "missionControl": "调度中心",
+        "quitApp": "退出应用",
+        "forceQuit": "强制退出",
+        "overview": "菜单 / 概览",
+        "terminal": "终端",
+        "lockScreen": "锁定屏幕",
         "notConnected": "未发送：串流未连接。"
     },
     "appRunning": {

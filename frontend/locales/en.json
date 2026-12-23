@@ -1208,6 +1208,8 @@
         "scQuit": "Quit session",
         "scFullscreen": "Fullscreen",
         "scRelease": "Exit gaming mode (mouse + fullscreen)",
+        "helpTitle": "MoonlightWeb shortcuts",
+        "scHeader": "Show the top bar",
         "scMouseMode": "Toggle mouse gaming mode",
         "scMute": "Sound off / on",
         "scMic": "Microphone on / off",
@@ -1581,6 +1583,14 @@
         "settings": "Windows Settings",
         "projection": "Project to a screen",
         "screenshot": "Screenshot",
+        "spotlight": "Spotlight",
+        "switchApp": "Switch app",
+        "missionControl": "Mission Control",
+        "quitApp": "Quit app",
+        "forceQuit": "Force quit",
+        "overview": "Menu / overview",
+        "terminal": "Terminal",
+        "lockScreen": "Lock screen",
         "notConnected": "Not sent: the stream is not connected."
     },
     "appRunning": {

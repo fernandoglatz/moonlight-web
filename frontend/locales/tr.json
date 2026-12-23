@@ -1208,6 +1208,8 @@
         "scQuit": "Oturumdan çık",
         "scFullscreen": "Tam ekran",
         "scRelease": "Oyun modundan çık (fare + tam ekran)",
+        "helpTitle": "MoonlightWeb kısayolları",
+        "scHeader": "Üst çubuğu göster",
         "scMouseMode": "Fare oyun modunu aç/kapat",
         "scMute": "Sesi kapat / aç",
         "scMic": "Mikrofonu aç / kapat",
@@ -1581,6 +1583,14 @@
         "settings": "Windows Ayarları",
         "projection": "Ekrana yansıt",
         "screenshot": "Ekran görüntüsü",
+        "spotlight": "Spotlight",
+        "switchApp": "Uygulama değiştir",
+        "missionControl": "Mission Control",
+        "quitApp": "Uygulamadan çık",
+        "forceQuit": "Çıkmaya zorla",
+        "overview": "Menü / genel görünüm",
+        "terminal": "Terminal",
+        "lockScreen": "Ekranı kilitle",
         "notConnected": "Gönderilmedi: yayın bağlı değil."
     },
     "appRunning": {

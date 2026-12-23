@@ -1208,6 +1208,8 @@
         "scQuit": "Завершить сеанс",
         "scFullscreen": "Полноэкранный режим",
         "scRelease": "Выйти из игрового режима (мышь + полноэкранный режим)",
+        "helpTitle": "Сочетания клавиш MoonlightWeb",
+        "scHeader": "Показать верхнюю панель",
         "scMouseMode": "Вкл./выкл. игровой режим мыши",
         "scMute": "Звук выкл. / вкл.",
         "scMic": "Микрофон вкл. / выкл.",
@@ -1581,6 +1583,14 @@
         "settings": "Параметры Windows",
         "projection": "Вывести на экран",
         "screenshot": "Снимок экрана",
+        "spotlight": "Spotlight",
+        "switchApp": "Переключить приложение",
+        "missionControl": "Mission Control",
+        "quitApp": "Завершить приложение",
+        "forceQuit": "Завершить принудительно",
+        "overview": "Меню / обзор",
+        "terminal": "Терминал",
+        "lockScreen": "Заблокировать экран",
         "notConnected": "Не отправлено: трансляция не подключена."
     },
     "appRunning": {

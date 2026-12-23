@@ -177,7 +177,7 @@ import { VdGpuApartWatch, takeVdGpuApartNotice } from '../util/vdGpuApartNotice.
 import { escapeHtml } from '../util/escapeHtml.js';
 import { hostKeyEvent, swapApplies } from '../util/ShortcutSwap.js';
 import { keyMapperFor, normalizeMappings, touchesCmdCtrl } from '../util/KeyMapping.js';
-import { shortcutsGridHtml, shortcutsTitle } from '../util/shortcutsHelp.js';
+import { shortcutsGridHtml, shortcutsTitle, streamHelpHtml } from '../util/shortcutsHelp.js';
 import { Icons } from './icons.js';
 import { ShareMenu } from './ShareMenu.js';
 import { GuestPresence } from './SharePresence.js';
@@ -196,6 +196,7 @@ import {
 } from './gamingHelperFit.js';
 import {
     barButton,
+    openBarWindow,
     placeGamepadButton,
     placeKeyboardButton,
     quitLabelKey,
@@ -619,6 +620,14 @@ export function mwsrSplitLabel(view) {
  * ahead of the event (Safari 26.5, 11/11, two spells of three).
  */
 export const IOS_ERROR_BEFORE_HIDDEN_MS = 300;
+
+/** The bar's buttons a compact bar shows in the Shortcuts window (stream.css). */
+const BAR_BUTTONS_IN_WINDOW = [
+    'btn-stream-stats',
+    'btn-stream-settings',
+    'btn-stream-help',
+    'btn-stream-suspend',
+];
 
 export class StreamView {
     constructor(
@@ -4861,6 +4870,7 @@ export class StreamView {
         this._mountShortcutsButton();
         this._mountLiveSettingsButton();
         this._mountStatsButton();
+        this._mountHelpButton();
         // The buttons above now sit on the bar: the mark gives up what no
         // longer fits beside them (streamBrandFit.js).
         this._positionGamingOverlay();
@@ -11765,6 +11775,8 @@ export class StreamView {
         if (this._kbdBtn) this._kbdBtn.hidden = !allowed;
         this._syncNativeZoomButton();
         if (allowed) {
+            // Not before the picture: _revealStreamControls mounts it then.
+            if (this._firstFrameRendered) this._mountHelpButton();
             this._lockRefusalKnown();
             return;
         }
@@ -13536,36 +13548,51 @@ export class StreamView {
         if (!this._rootEl || this._rootEl.querySelector('.host-shortcuts-overlay')) return;
         const overlay = document.createElement('div');
         overlay.className = 'share-popin-overlay host-shortcuts-overlay';
-        overlay.innerHTML = shortcutsHtml();
+        overlay.innerHTML = shortcutsHtml(this.host?.hostOs);
         this._addCompactActions(overlay);
-        const close = () => {
-            document.removeEventListener('keydown', onKey, true);
-            overlay.remove();
-            this._refocusCapture();
-        };
-        const onKey = (e) => {
-            // The stream ended under the window: nothing left to close.
-            if (!overlay.isConnected) {
-                document.removeEventListener('keydown', onKey, true);
-                return;
-            }
-            if (e.key !== 'Escape') return;
-            e.preventDefault();
-            e.stopPropagation();
-            close();
-        };
-        // Capture: the stream's own Escape handling must not see this one.
-        document.addEventListener('keydown', onKey, true);
-        overlay.addEventListener('click', (e) => {
-            const target = /** @type {Element} */ (e.target);
-            const id = target.closest('[data-shortcut]')?.getAttribute('data-shortcut');
-            if (!id && target !== overlay && !target.closest('[data-close]')) return;
-            close();
-            if (id) this.sendShortcut(id);
+        openBarWindow({
+            overlay,
+            root: this._rootEl,
+            onClosed: () => this._refocusCapture(),
+            pick: (target) => {
+                const id = target.closest('[data-shortcut]')?.getAttribute('data-shortcut');
+                return id ? () => this.sendShortcut(id) : null;
+            },
         });
-        this._rootEl.appendChild(overlay);
         // Focus in the window, or what is typed over it goes to the host.
         /** @type {HTMLElement|null} */ (overlay.querySelector('[data-shortcut]'))?.focus();
+    }
+
+    /**
+     * The help button, right of Shortcuts: MoonlightWeb's own shortcuts. For
+     * guests too, whose page obeys them as well. Mounted last. Idempotent.
+     */
+    _mountHelpButton() {
+        if (!this._rootEl || this._rootEl.querySelector('#btn-stream-help')) return;
+        // As for the slide: a touch guest who only watches has no gesture to learn.
+        if (IS_TOUCH_DEVICE && !this._mouseAllowed && !RemoteNav.isActive()) return;
+        const next = this._rootEl.querySelector('#btn-stream-suspend, #btn-stream-quit');
+        if (!next) return;
+        next.before(
+            barButton({
+                id: 'btn-stream-help',
+                icon: Icons.help,
+                label: t('stream.helpTitle'),
+                hint: t('stream.helpTitle'),
+                onPress: () => this._openHelp(),
+            }),
+        );
+    }
+
+    /** The window of MoonlightWeb's own shortcuts, to read: nothing is sent. */
+    _openHelp() {
+        if (!this._rootEl || this._rootEl.querySelector('.stream-help-overlay')) return;
+        const overlay = document.createElement('div');
+        overlay.className = 'share-popin-overlay stream-help-overlay';
+        overlay.innerHTML = streamHelpHtml(this._shortcutsHelpOpts());
+        openBarWindow({ overlay, root: this._rootEl, onClosed: () => this._refocusCapture() });
+        // Focus in the window, or what is typed over it goes to the host.
+        /** @type {HTMLElement|null} */ (overlay.querySelector('[data-close]'))?.focus();
     }
 
     /**
@@ -13577,7 +13604,7 @@ export class StreamView {
         if (!header || !header.classList.contains('is-compact')) return;
         const row = document.createElement('div');
         row.className = 'host-shortcuts-actions';
-        for (const id of ['btn-stream-stats', 'btn-stream-settings', 'btn-stream-suspend']) {
+        for (const id of BAR_BUTTONS_IN_WINDOW) {
             const own = /** @type {HTMLElement|null} */ (header.querySelector('#' + id));
             if (!own) continue;
             const btn = document.createElement('button');
@@ -13599,7 +13626,7 @@ export class StreamView {
             Toast.show(t('hostShortcuts.notConnected'), 'error');
             return;
         }
-        for (const msg of shortcutMessages(id)) this._sendKeyEvent(msg);
+        for (const msg of shortcutMessages(id, this.host?.hostOs)) this._sendKeyEvent(msg);
     }
 
     /** The Suspend button, right before Stop. Idempotent. */
@@ -14687,24 +14714,28 @@ export class StreamView {
      * touch, which has no physical keyboard to press them on — the gestures.
      *
      * The rows themselves live in util/shortcutsHelp.js, because the settings
-     * page shows the same list: this slide auto-hides after 5s, and that is
-     * where you go when it went by too fast.
+     * page and the bar's help button show the same list: this slide auto-hides
+     * after 5s, and that is where you go when it went by too fast.
      */
     _buildShortcutsSlideContent() {
-        const touch = IS_TOUCH_DEVICE;
-        const opts = {
-            touch,
+        const opts = this._shortcutsHelpOpts();
+        this._shortcutsSlide.innerHTML =
+            '<div class="shortcuts-slide-title">' +
+            escapeHtml(shortcutsTitle(opts)) +
+            '</div>' +
+            shortcutsGridHtml(opts);
+    }
+
+    /** Which list of controls this device obeys (util/shortcutsHelp.js). */
+    _shortcutsHelpOpts() {
+        return {
+            touch: IS_TOUCH_DEVICE,
             touchScreen: this._touchScreen,
             touchPad: this._touchPadAvailable(),
             nativeTouch: this._nativeTouch,
             isMac: /Mac/.test(navigator.platform),
             remote: RemoteNav.isActive(),
         };
-        this._shortcutsSlide.innerHTML =
-            '<div class="shortcuts-slide-title">' +
-            escapeHtml(shortcutsTitle(opts)) +
-            '</div>' +
-            shortcutsGridHtml(opts);
     }
 
     /**

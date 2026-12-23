@@ -93,3 +93,39 @@ export function barButton({ id, icon, label, hint, onPress }) {
     });
     return btn;
 }
+
+/**
+ * A window opened from the stream bar. Escape, its backdrop and any
+ * [data-close] in it close it.
+ * @param {{overlay: HTMLElement, root: HTMLElement, onClosed: () => void,
+ *          pick?: (target: Element) => (() => void)|null}} opts
+ *        `pick` names what a press inside does, once the window has closed
+ */
+export function openBarWindow({ overlay, root, onClosed, pick = () => null }) {
+    const close = () => {
+        document.removeEventListener('keydown', onKey, true);
+        overlay.remove();
+        onClosed();
+    };
+    const onKey = (e) => {
+        // The stream ended under the window: nothing left to close.
+        if (!overlay.isConnected) {
+            document.removeEventListener('keydown', onKey, true);
+            return;
+        }
+        if (e.key !== 'Escape') return;
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+    };
+    // Capture: the stream's own Escape handling must not see this one.
+    document.addEventListener('keydown', onKey, true);
+    overlay.addEventListener('click', (e) => {
+        const target = /** @type {Element} */ (e.target);
+        const act = pick(target);
+        if (!act && target !== overlay && !target.closest('[data-close]')) return;
+        close();
+        if (act) act();
+    });
+    root.appendChild(overlay);
+}

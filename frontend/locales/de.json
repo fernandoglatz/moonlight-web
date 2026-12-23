@@ -1208,6 +1208,8 @@
         "scQuit": "Sitzung beenden",
         "scFullscreen": "Vollbild",
         "scRelease": "Gaming-Modus beenden (Maus + Vollbild)",
+        "helpTitle": "MoonlightWeb-Tastenkürzel",
+        "scHeader": "Obere Leiste anzeigen",
         "scMouseMode": "Gaming-Mausmodus umschalten",
         "scMute": "Ton aus / an",
         "scMic": "Mikrofon an / aus",
@@ -1581,6 +1583,14 @@
         "settings": "Windows-Einstellungen",
         "projection": "Auf Bildschirm projizieren",
         "screenshot": "Screenshot",
+        "spotlight": "Spotlight",
+        "switchApp": "App wechseln",
+        "missionControl": "Mission Control",
+        "quitApp": "App beenden",
+        "forceQuit": "Sofort beenden",
+        "overview": "Menü / Übersicht",
+        "terminal": "Terminal",
+        "lockScreen": "Bildschirm sperren",
         "notConnected": "Nicht gesendet: Der Stream ist nicht verbunden."
     },
     "appRunning": {

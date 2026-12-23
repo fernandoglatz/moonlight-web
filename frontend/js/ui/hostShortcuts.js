@@ -19,11 +19,13 @@ import { t } from '../i18n/i18n.js';
 import { escapeHtml } from '../util/escapeHtml.js';
 
 /**
- * Windows shortcuts sent from the stream bar: the viewer's own system or
- * browser keeps most of them from ever reaching the page.
+ * Shortcuts of the host's own system, sent from the stream bar: the viewer's
+ * system or browser keeps most of them from ever reaching the page. One list
+ * for Windows, one for macOS, and one for Linux with what its common desktops
+ * share.
  *
- * Ctrl+Alt+Del and Win+L are left out: Windows takes neither from an injected
- * key, so on a Sunshine host they would do nothing.
+ * On Windows, Ctrl+Alt+Del and Win+L are left out: it takes neither from an
+ * injected key, so on a Sunshine host they would do nothing.
  *
  * @typedef {{name: string, vk: number, ch?: string}} ShortcutKey
  * @typedef {{id: string, label: string, keys: ShortcutKey[]}} HostShortcut
@@ -39,13 +41,46 @@ const K = {
     enter: { name: 'Enter', vk: 0x0d },
     esc: { name: 'Esc', vk: 0x1b },
     f4: { name: 'F4', vk: 0x73 },
+    space: { name: 'Space', vk: 0x20 },
+    up: { name: '↑', vk: 0x26 },
+    // By its place, not its character: macOS reads Cmd+Shift+5 that way too.
+    five: { name: '5', vk: 0x35 },
+    // The same keys under the names their own keyboards give them.
+    cmd: { name: 'Cmd', vk: 0x5b },
+    option: { name: 'Option', vk: 0x12 },
+    super: { name: 'Super', vk: 0x5b },
 };
 
 /** A letter: its US key, and the character a host may find it by. */
 const letter = (c) => ({ name: c, vk: c.charCodeAt(0), ch: c.toLowerCase() });
 
 /** @returns {HostShortcut[]} */
-export function hostShortcuts() {
+function macShortcuts() {
+    return [
+        { id: 'spotlight', label: t('hostShortcuts.spotlight'), keys: [K.cmd, K.space] },
+        { id: 'switchApp', label: t('hostShortcuts.switchApp'), keys: [K.cmd, K.tab] },
+        { id: 'missionControl', label: t('hostShortcuts.missionControl'), keys: [K.ctrl, K.up] },
+        { id: 'closeWindow', label: t('hostShortcuts.closeWindow'), keys: [K.cmd, letter('W')] },
+        { id: 'quitApp', label: t('hostShortcuts.quitApp'), keys: [K.cmd, letter('Q')] },
+        { id: 'forceQuit', label: t('hostShortcuts.forceQuit'), keys: [K.cmd, K.option, K.esc] },
+        { id: 'screenshot', label: t('hostShortcuts.screenshot'), keys: [K.cmd, K.shift, K.five] },
+    ];
+}
+
+/** @returns {HostShortcut[]} */
+function linuxShortcuts() {
+    return [
+        { id: 'overview', label: t('hostShortcuts.overview'), keys: [K.super] },
+        { id: 'switchWindow', label: t('hostShortcuts.switchWindow'), keys: [K.alt, K.tab] },
+        { id: 'showDesktop', label: t('hostShortcuts.showDesktop'), keys: [K.super, letter('D')] },
+        { id: 'closeWindow', label: t('hostShortcuts.closeWindow'), keys: [K.alt, K.f4] },
+        { id: 'terminal', label: t('hostShortcuts.terminal'), keys: [K.ctrl, K.alt, letter('T')] },
+        { id: 'lockScreen', label: t('hostShortcuts.lockScreen'), keys: [K.super, letter('L')] },
+    ];
+}
+
+/** @returns {HostShortcut[]} */
+function windowsShortcuts() {
     return [
         { id: 'startMenu', label: t('hostShortcuts.startMenu'), keys: [K.win] },
         { id: 'switchWindow', label: t('hostShortcuts.switchWindow'), keys: [K.alt, K.tab] },
@@ -70,6 +105,19 @@ export function hostShortcuts() {
     ];
 }
 
+/**
+ * The shortcuts of a host's system. Windows, the common case, for one whose OS
+ * is not known.
+ * @param {string|null} [hostOs] as the backend reports it (HostOsProbe::toString)
+ * @returns {HostShortcut[]}
+ */
+export function hostShortcuts(hostOs = '') {
+    const os = String(hostOs || '').toLowerCase();
+    if (os === 'macos') return macShortcuts();
+    if (os === 'linux') return linuxShortcuts();
+    return windowsShortcuts();
+}
+
 /** Keys the Suspend button presses, which the window does not list. */
 const UNLISTED = {
     run: [K.win, letter('R')],
@@ -77,26 +125,26 @@ const UNLISTED = {
 };
 
 /**
- * Whether the stream bar offers them: to whoever owns the stream, on a host not
- * known to run something else than Windows.
+ * Whether the stream bar offers them: to whoever owns the stream. Not on a Wolf
+ * host, whose apps run with no desktop around them.
  * @param {{playerMode?: boolean, plainHttp?: boolean,
- *          host?: {backendType?: string, hostOs?: string}|null}} who
+ *          host?: {backendType?: string}|null}} who
  * @returns {boolean}
  */
 export function canSendShortcuts({ playerMode = false, plainHttp = false, host = null } = {}) {
-    if (playerMode || plainHttp || !host || host.backendType === 'wolf') return false;
-    return !['linux', 'macos'].includes(String(host.hostOs || '').toLowerCase());
+    return !playerMode && !plainHttp && !!host && host.backendType !== 'wolf';
 }
 
 /**
  * The input messages of one shortcut: its keys down in order, then up in
  * reverse, the modifiers around the key they apply to.
  * @param {string} id
+ * @param {string|null} [hostOs] whose list the id is from
  * @returns {object[]} empty for an id that is not in the list
  */
-export function shortcutMessages(id) {
-    const keys = UNLISTED[id] || hostShortcuts().find((s) => s.id === id)?.keys || [];
-    const has = (k) => keys.includes(k);
+export function shortcutMessages(id, hostOs = '') {
+    const keys = UNLISTED[id] || hostShortcuts(hostOs).find((s) => s.id === id)?.keys || [];
+    const has = (k) => keys.some((held) => held.vk === k.vk);
     const mods = {
         ctrlKey: has(K.ctrl),
         shiftKey: has(K.shift),
@@ -114,9 +162,12 @@ export function shortcutMessages(id) {
     return [...keys.map(message('keydown')), ...[...keys].reverse().map(message('keyup'))];
 }
 
-/** The window's content: one button per shortcut, and Close. */
-export function shortcutsHtml() {
-    const rows = hostShortcuts()
+/**
+ * The window's content: one button per shortcut, and Close.
+ * @param {string|null} [hostOs]
+ */
+export function shortcutsHtml(hostOs = '') {
+    const rows = hostShortcuts(hostOs)
         .map(({ id, label, keys }) => {
             const kbd = keys
                 .map((k) => `<kbd>${escapeHtml(k.name)}</kbd>`)

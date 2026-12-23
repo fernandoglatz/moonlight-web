@@ -1208,6 +1208,8 @@
         "scQuit": "Encerrar a sessão",
         "scFullscreen": "Tela cheia",
         "scRelease": "Sair do modo de jogo (mouse + tela cheia)",
+        "helpTitle": "Atalhos do MoonlightWeb",
+        "scHeader": "Mostrar a barra superior",
         "scMouseMode": "Alternar o modo de mouse para jogos",
         "scMute": "Som desligado / ligado",
         "scMic": "Microfone ligado / desligado",
@@ -1581,6 +1583,14 @@
         "settings": "Configurações do Windows",
         "projection": "Projetar em uma tela",
         "screenshot": "Captura de tela",
+        "spotlight": "Spotlight",
+        "switchApp": "Alternar app",
+        "missionControl": "Mission Control",
+        "quitApp": "Encerrar app",
+        "forceQuit": "Forçar encerramento",
+        "overview": "Menu / visão geral",
+        "terminal": "Terminal",
+        "lockScreen": "Bloquear tela",
         "notConnected": "Não enviado: a transmissão não está conectada."
     },
     "appRunning": {

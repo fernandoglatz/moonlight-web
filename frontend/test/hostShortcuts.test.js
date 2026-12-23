@@ -8,8 +8,8 @@ import { Toast } from '../js/ui/Toast.js';
 import { canSendShortcuts, hostShortcuts } from '../js/ui/hostShortcuts.js';
 
 /**
- * The Shortcuts button of the stream bar: a list of Windows shortcuts, each
- * sent to the host when pressed.
+ * The Shortcuts button of the stream bar: a list of the host system's
+ * shortcuts, each sent to the host when pressed.
  */
 
 const P = StreamView.prototype;
@@ -51,16 +51,14 @@ afterEach(() => {
 });
 
 describe('canSendShortcuts: who sees the button', () => {
-    it('the owner, on Windows or on a host whose OS is not known', () => {
-        for (const hostOs of ['windows', 'Windows', '', 'unknown'])
+    it('the owner, whatever the host runs', () => {
+        for (const hostOs of ['windows', 'Windows', 'linux', 'macos', '', 'unknown'])
             expect(canSendShortcuts({ host: { backendType: '', hostOs } })).toBe(true);
         expect(canSendShortcuts({ host: { backendType: 'native', hostOs: 'windows' } })).toBe(true);
     });
 
-    it('not on another OS, for a guest, a TV on plain HTTP, or without a host', () => {
+    it('not on Wolf, for a guest, a TV on plain HTTP, or without a host', () => {
         const host = { backendType: '', hostOs: 'windows' };
-        expect(canSendShortcuts({ host: { ...host, hostOs: 'linux' } })).toBe(false);
-        expect(canSendShortcuts({ host: { ...host, hostOs: 'macOS' } })).toBe(false);
         expect(canSendShortcuts({ host: { ...host, backendType: 'wolf' } })).toBe(false);
         expect(canSendShortcuts({ playerMode: true, host })).toBe(false);
         expect(canSendShortcuts({ plainHttp: true, host })).toBe(false);
@@ -70,13 +68,26 @@ describe('canSendShortcuts: who sees the button', () => {
 
 describe('the list', () => {
     it('has one entry per id, each with keys and a text', () => {
-        const all = hostShortcuts();
-        expect(new Set(all.map((s) => s.id)).size).toBe(all.length);
-        for (const s of all) {
-            expect(s.keys.length).toBeGreaterThan(0);
-            expect(s.label).toBeTruthy();
-            for (const k of s.keys) expect(k.vk).toBeGreaterThan(0);
+        for (const os of ['windows', 'macos', 'linux']) {
+            const all = hostShortcuts(os);
+            expect(new Set(all.map((s) => s.id)).size).toBe(all.length);
+            for (const s of all) {
+                expect(s.keys.length).toBeGreaterThan(0);
+                expect(s.label).toBeTruthy();
+                for (const k of s.keys) expect(k.vk).toBeGreaterThan(0);
+            }
         }
+    });
+
+    const combosOf = (os) => hostShortcuts(os).map((s) => s.keys.map((k) => k.name).join('+'));
+
+    it("is the host system's own, Windows' when it is not known", () => {
+        expect(combosOf('macOS')).toContain('Cmd+Space');
+        expect(combosOf('linux')).toContain('Ctrl+Alt+T');
+        for (const os of ['macos', 'linux'])
+            expect(combosOf(os).filter((c) => c.includes('Win'))).toEqual([]);
+        for (const os of ['', 'unknown', null, undefined])
+            expect(combosOf(os)).toEqual(combosOf('windows'));
     });
 
     it('leaves out what Windows takes from no injected key', () => {
@@ -178,6 +189,39 @@ describe('sending', () => {
         expect(v._heldPhysKeys.size).toBe(0);
         const calls = sent(v);
         expect(calls.filter(([type]) => type === 'keydown')).toHaveLength(calls.length / 2);
+    });
+
+    it('on a Mac and on Linux: their own keys, modifiers told, none left held', () => {
+        const mac = view({ host: { backendType: '', hostOs: 'macos' } });
+        mac._openShortcuts();
+        expect(entry('startMenu')).toBeNull();
+        entry('forceQuit').click();
+        expect(sent(mac)).toEqual([
+            ['keydown', 0x5b],
+            ['keydown', 0x12],
+            ['keydown', 0x1b],
+            ['keyup', 0x1b],
+            ['keyup', 0x12],
+            ['keyup', 0x5b],
+        ]);
+        for (const [m] of mac.webrtc.send.mock.calls)
+            expect(m).toMatchObject({ metaKey: true, altKey: true, ctrlKey: false });
+
+        const linux = view({ host: { backendType: 'native', hostOs: 'linux' } });
+        linux.sendShortcut('startMenu');
+        expect(linux.webrtc.send).not.toHaveBeenCalled();
+        linux.sendShortcut('overview');
+        expect(sent(linux)).toEqual([
+            ['keydown', 0x5b],
+            ['keyup', 0x5b],
+        ]);
+        for (const [v, os] of [
+            [mac, 'macos'],
+            [linux, 'linux'],
+        ]) {
+            for (const { id } of hostShortcuts(os)) v.sendShortcut(id);
+            expect(v._heldPhysKeys.size).toBe(0);
+        }
     });
 
     it('a letter goes as a chord, for the host to find by its character', () => {

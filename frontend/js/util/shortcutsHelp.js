@@ -18,12 +18,12 @@
 /**
  * The in-stream controls cheat-sheet, in one place.
  *
- * Two surfaces show it and neither can be the source of truth for the other:
+ * Three surfaces show it and none can be the source of truth for the others:
  * the slide that flashes over the stream at startup (it auto-hides after 5s,
- * which is why the settings page carries the same thing), and the last section
- * of the settings page, which is where you go when the slide was too quick.
+ * which is why the others carry the same thing), the window of the stream bar's
+ * help button (`streamHelpHtml`), and the last section of the settings page.
  *
- * Both show exactly one of the two lists, chosen the same way — a device with
+ * All show exactly one of the two lists, chosen the same way — a device with
  * touch gets the gestures, everything else gets the key combos — so that what
  * the settings page teaches is what the stream actually obeys.
  */
@@ -51,6 +51,7 @@ export function keyboardShortcutRows(isMac) {
         [t('stream.scQuit'), ...mods, 'Q'],
         [t('stream.scFullscreen'), ...mods, 'X'],
         [t('stream.scRelease'), ...mods, 'Z'],
+        [t('stream.scHeader'), ...mods, 'H'],
         [t('stream.scMouseMode'), ...mods, 'M'],
         [t('stream.scMute'), ...mods, 'S'],
         [t('stream.scMic'), ...mods, 'P'],
@@ -127,7 +128,7 @@ export function shortcutsTitle({ touch, touchScreen, remote = false }) {
 }
 
 /**
- * The `<div class="shortcuts-slide-grid">` both surfaces render.
+ * The `<div class="shortcuts-slide-grid">` every surface renders.
  *
  * @param {object} opts
  * @param {boolean} opts.touch      device has touch → gestures instead of keys
@@ -171,4 +172,20 @@ export function shortcutsGridHtml({
         }
     }
     return html + '</div>';
+}
+
+/**
+ * The content of the help button's window: the list, and Close.
+ * @param {Parameters<typeof shortcutsGridHtml>[0]} opts
+ */
+export function streamHelpHtml(opts) {
+    const title = escapeHtml(t('stream.helpTitle'));
+    return `<div class="share-popin stream-help-popin" role="dialog" aria-modal="true"
+                 aria-label="${title}">
+            <h3>${title}</h3>
+            ${shortcutsGridHtml(opts)}
+            <div class="share-popin-actions">
+                <button type="button" class="btn btn-secondary" data-close>${escapeHtml(t('common.close'))}</button>
+            </div>
+        </div>`;
 }

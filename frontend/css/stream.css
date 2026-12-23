@@ -166,11 +166,21 @@ body.streaming-active::after {
 .stream-header.is-compact .stream-brand {
     order: -1;
 }
-/* Statistics, Settings and Suspend move into the Shortcuts window (StreamView
-   _openShortcuts): a phone has room for one more button, not four. */
+/* Statistics, Settings, Help and Suspend move into the Shortcuts window
+   (StreamView _openShortcuts): a phone has room for one more button, not five.
+   Help stays where the bar has no Shortcuts button to open that window. */
 .stream-header.is-compact #btn-stream-stats,
 .stream-header.is-compact #btn-stream-settings,
-.stream-header.is-compact #btn-stream-suspend {
+.stream-header.is-compact #btn-stream-suspend,
+.stream-header.is-compact #btn-stream-shortcuts ~ #btn-stream-help {
+    display: none;
+}
+/* Help is its icon alone at any width: a label would cost the others theirs. */
+#btn-stream-help {
+    padding-left: 10px;
+    padding-right: 10px;
+}
+#btn-stream-help .stream-bar-label {
     display: none;
 }
 .stream-header.is-compact .share-btn,
@@ -183,7 +193,7 @@ body.streaming-active::after {
     color: var(--accent, #35c98f);
 }
 /* Their labels only where they stay clear of the centred Fullscreen. */
-@media (max-width: 1759px) {
+@media (max-width: 1851px) {
     .stream-bar-btn {
         padding-left: 10px;
         padding-right: 10px;
@@ -632,6 +642,17 @@ body.streaming-active::after {
 .host-shortcut:focus-visible {
     background: rgba(255, 255, 255, 0.14);
     border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* ── MoonlightWeb's own shortcuts, from the help button ─────────────── */
+.share-popin.stream-help-popin {
+    width: min(560px, 100%);
+}
+/* A phone is narrower than the longest gesture. */
+.stream-help-popin .shortcut-row {
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    white-space: normal;
 }
 
 /* ── Streaming stats overlay (top-LEFT, discreet glass card) ───────── */

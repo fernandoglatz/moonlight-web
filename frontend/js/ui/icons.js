@@ -30,6 +30,11 @@ export const Icons = {
     command: svg(
         '<path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 0 0 0-6z"/>',
     ),
+    // Help — MoonlightWeb's own shortcuts
+    help: svg(
+        '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-2.9 2.6-2.9 4"/>' +
+            '<line x1="12" y1="17.5" x2="12.01" y2="17.5"/>',
+    ),
     // Activity — the stats card of the stream
     activity: svg('<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>'),
     // Sliders — settings of the running stream

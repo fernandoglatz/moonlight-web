@@ -1208,6 +1208,8 @@
         "scQuit": "セッションを終了",
         "scFullscreen": "全画面",
         "scRelease": "ゲーミングモードを終了（マウス + 全画面）",
+        "helpTitle": "MoonlightWeb のショートカット",
+        "scHeader": "上部バーを表示",
         "scMouseMode": "マウスゲーミングモードの切り替え",
         "scMute": "サウンド オフ / オン",
         "scMic": "マイク オン / オフ",
@@ -1581,6 +1583,14 @@
         "settings": "Windows の設定",
         "projection": "画面の表示先",
         "screenshot": "スクリーンショット",
+        "spotlight": "Spotlight",
+        "switchApp": "アプリの切り替え",
+        "missionControl": "Mission Control",
+        "quitApp": "アプリを終了",
+        "forceQuit": "強制終了",
+        "overview": "メニュー / アクティビティ",
+        "terminal": "ターミナル",
+        "lockScreen": "画面をロック",
         "notConnected": "送信できませんでした。ストリームが接続されていません。"
     },
     "appRunning": {

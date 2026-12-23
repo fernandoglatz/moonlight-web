@@ -49,6 +49,11 @@ describe('the keyboard rows', () => {
         expect(next).toEqual(['stream.scDesktopNext', 'Ctrl', 'Option', 'Cmd', '→']);
     });
 
+    it('names the combo that brings the header down', () => {
+        const row = keyboardShortcutRows(false).find((r) => r[0] === 'stream.scHeader');
+        expect(row).toEqual(['stream.scHeader', 'Shift', 'Ctrl', 'Alt', 'H']);
+    });
+
     it('says Ctrl+Alt+Shift on a non-Mac client', () => {
         const rows = keyboardShortcutRows(false);
         expect(rows.find((r) => r[0] === 'stream.scDesktopNext')).toEqual([
